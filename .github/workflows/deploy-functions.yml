@@ -19,8 +19,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
         with:
           # 釘住版本，避免 CLI 大改版（例如 3.x）在部署時才發現不相容；升級時改這裡。
           version: 2.122.1
