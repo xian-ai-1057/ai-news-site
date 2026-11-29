@@ -5,6 +5,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # @types/node 跟著執行環境（.node-version／CI 的 Node 主版本）走，不自動跳主版本；升 Node 時一起手動升。
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       ingest-minor-and-patch:
         update-types: ["minor", "patch"]
@@ -12,6 +16,10 @@ updates:
     directory: "/web"
     schedule:
       interval: "weekly"
+    # @types/node 跟著執行環境（.node-version／CI 的 Node 主版本）走，不自動跳主版本；升 Node 時一起手動升。
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       web-minor-and-patch:
         update-types: ["minor", "patch"]
