@@ -13,5 +13,5 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["ingest/**/*.ts", "tests/**/*.ts", "specs/**/contracts/**/*.ts"]
+  "include": ["ingest/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "specs/**/contracts/**/*.ts"]
 }

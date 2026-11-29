@@ -1,0 +1,41 @@
+name: Frozen paths
+
+# 擋下動到 content/、Archive/、Phase 0 契約的 PR。
+# 規則與錯誤訊息在 scripts/check-frozen-paths.ts；要放行就在 PR 加 frozen-edit-approved 標籤。
+# 獨立成一個 workflow，加減標籤時只重跑這個檢查，不重跑整套 CI。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frozen-paths-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frozen-paths:
+    name: frozen-paths（凍結路徑）
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # pull_request 事件 checkout 的是「PR 併入 base」的 merge commit，
+      # 和第一個 parent（base）比，就是這個 PR 真正帶進來的變更。
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check
+        env:
+          FROZEN_EDIT_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'frozen-edit-approved') }}
+        run: git diff --name-only --no-renames HEAD^1 HEAD | npx tsx scripts/check-frozen-paths.ts

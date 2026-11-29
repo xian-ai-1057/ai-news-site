@@ -7,6 +7,7 @@
 - **契約優先**：`specs/001-db-schema/contracts/records.schema.ts` 是跨層唯一介面，Phase 0 凍結後**唯讀**。
 - **檔案隔離**：兩位 teammate 不可動同一檔案（見 `specs/agent-teams-plan.md`）。
 - **不寫入 `Archive/`**：舊 Quartz 移此，全程禁寫。
+- 上面的契約、`Archive/` 與下面的 `content/` 由 CI `frozen-paths` 強制（`scripts/check-frozen-paths.ts`）；Lead 同意改契約時在 PR 加 `frozen-edit-approved` 標籤。
 
 ## 架構（三層內容）
 `daily_reports → daily_report_items → articles ← learning_notes`
