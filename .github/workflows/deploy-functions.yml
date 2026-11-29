@@ -8,6 +8,13 @@ on:
       - "supabase/functions/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-functions
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -15,7 +22,8 @@ jobs:
       - uses: actions/checkout@v6
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # 釘住版本，避免 CLI 大改版（例如 3.x）在部署時才發現不相容；升級時改這裡。
+          version: 2.122.1
       - name: Deploy edge functions
         run: supabase functions deploy --project-ref ifbpfuvlevjegwdnhyqh
         env:

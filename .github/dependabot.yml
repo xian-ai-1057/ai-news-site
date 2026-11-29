@@ -1,20 +1,25 @@
 version: 2
 updates:
+  # minor/patch 合成一個 PR，通常可直接合併；major 各自一個 PR，方便逐一處理破壞性變更。
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
     groups:
-      production-dependencies:
-        applies-to: "version-updates"
-        patterns:
-          - "*"
+      ingest-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    groups:
+      web-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     groups:
       ci-dependencies:
-        applies-to: "version-updates"
         patterns:
           - "*"

@@ -1,19 +1,32 @@
 name: CI
 
+# PR 與推到 v4 時檢查兩個專案：root 的 ingest 管線，以及 web/ 的 Next.js 閱讀 App。
+# 只對 v4 觸發 push，PR 分支的 commit 由 pull_request 涵蓋，不會同一個 commit 跑兩次。
 on:
   push:
+    branches: [v4]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  ci:
+  ingest:
+    name: ingest（typecheck、test）
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
       - name: Install dependencies
@@ -24,3 +37,41 @@ jobs:
 
       - name: Test
         run: npm test
+
+  web:
+    name: web（lint、typecheck、test、build）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      # 頁面在 build 時用 publishable（anon）key 唯讀查 Supabase，跟 Vercel 部署一樣。
+      # 用 .env.local.example 裡已公開的值；service_role key 絕不放這裡。
+      - name: Build
+        run: |
+          cp .env.local.example .env.local
+          npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
