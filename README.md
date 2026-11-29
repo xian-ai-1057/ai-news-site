@@ -15,7 +15,7 @@ The documented curation workflow uses a Claude Code Routine to select, summarize
 
 The current application is on the `v4` default branch; the earlier Quartz site is retired. The hosted preview was paused as of 2026-10-05; use the source and local setup for review.
 
-[CI](.github/workflows/ci.yaml) runs the root ingestion project's TypeScript check and tests. It does not establish a passing Next.js production build or browser end-to-end coverage. Live operation also depends on configured database migrations, secrets, and schedules.
+[CI](.github/workflows/ci.yaml) runs the root ingestion project's TypeScript check and tests, and the `web/` app's lint, type check, unit tests and Next.js production build (which reads Supabase with the public anon key). There is no browser end-to-end coverage. Live operation also depends on configured database migrations, secrets, and schedules.
 
 Explore the [ingestion code](ingest/), [web app](web/), [database migrations](supabase/migrations/), and [tests](tests/). Architecture and configuration follow below.
 

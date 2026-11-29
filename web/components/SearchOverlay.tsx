@@ -43,12 +43,15 @@ export default function SearchOverlay({ rows }: SearchOverlayProps) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
+        // 每次開或關都清空查詢，下次打開時一定是空白。在 handler 裡做，不放 effect 內同步 setState。
+        setQ("");
       } else if (e.key === "Escape") {
         setOpen(false);
       }
     }
     function onOpen() {
       setOpen(true);
+      setQ("");
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener("open-search", onOpen);
@@ -58,13 +61,9 @@ export default function SearchOverlay({ rows }: SearchOverlayProps) {
     };
   }, []);
 
-  // open 時 autofocus；關閉時清空查詢。
+  // open 時 autofocus（查詢在開啟的 handler 裡清空）。
   useEffect(() => {
-    if (open) {
-      inputRef.current?.focus();
-    } else {
-      setQ("");
-    }
+    if (open) inputRef.current?.focus();
   }, [open]);
 
   const results = useMemo(() => {
