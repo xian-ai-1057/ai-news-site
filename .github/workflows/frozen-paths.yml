@@ -22,7 +22,7 @@ jobs:
     steps:
       # pull_request 事件 checkout 的是「PR 併入 base」的 merge commit，
       # 和第一個 parent（base）比，就是這個 PR 真正帶進來的變更。
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
